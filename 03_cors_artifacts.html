@@ -1,0 +1,25 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>ARTIFACTS_PENDING</title>
+<pre id="out">running...</pre>
+<script>
+const out = document.getElementById("out");
+out.textContent += "origin=" + location.origin + "\n";
+fetch("https://matlab.mathworks.com/home/artifacts/api/1.0", {
+  method: "POST",
+  mode: "cors",
+  credentials: "include",
+  headers: {"Content-Type": "application/json"},
+  body: JSON.stringify({mwtype: "mwartifacts/Query", type: "file", maxNumResults: 5, filters: {}, pullFromSources: false})
+}).then(async r => {
+  const t = await r.text();
+  let j = null;
+  try { j = JSON.parse(t); } catch (e) {}
+  document.title = r.status === 200 && t.includes("mwartifacts/QueryResponse") ? "CORS_ARTIFACTS_OK" : "CORS_ARTIFACTS_FAIL";
+  const names = j && j.artifacts ? j.artifacts.map(a => a.name) : [];
+  out.textContent += "\nstatus=" + r.status + "\nlen=" + t.length + "\nmwtype=" + (j && j.mwtype) + "\nnames=" + JSON.stringify(names);
+}).catch(e => {
+  document.title = "ARTIFACTS_ERROR";
+  out.textContent += "\nERR " + e;
+});
+</script>
